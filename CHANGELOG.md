@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+* The dependency on `itertools` can now use version 0.16, in addition to versions 0.13 through 0.15.
+  This has no effect on the functionality of `exhaust`.
+
 ## 0.2.7 (2026-06-17)
 
 ### Performance improvements
