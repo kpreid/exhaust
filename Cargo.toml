@@ -63,15 +63,9 @@ exhaust-macros = { version = "=0.3.1", path = "exhaust-macros" }
 # We use itertools::{MultiProduct, repeat_n} for collections.
 # Minimum version of `itertools` is 0.13.0 because we need this bug fixed,
 #   <https://github.com/rust-itertools/itertools/issues/337>,
-# which affects `ExhaustMap`. 0.15 is the current latest version, which contains no breaking
-# changes relevant to our usages: according to the changelog, 0.14 changes
-#   * Increased MSRV to 1.63.0
-#   * Removed generic parameter from cons_tuples
-# and 0.15 changes
-#   * Restructure `Position` as struct instead of enum
-#   * Canonicalize `all_equal_value`'s error type
-# none of which affects us.
-itertools = { version = ">=0.13.0, <0.16", optional = true, default-features = false, features = ["use_alloc"] }
+# which affects `ExhaustMap`. There have been no breaking changes relevant to our usages between
+# 0.13.0 and 0.16.0, the latest version as of this writing.
+itertools = { version = ">=0.13.0, <0.17", optional = true, default-features = false, features = ["use_alloc"] }
 
 # When <https://rust-lang.github.io/rfcs/3808-register-tool.html> is stable, we can use it instead
 # of this.
