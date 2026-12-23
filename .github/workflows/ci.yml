@@ -24,6 +24,7 @@ jobs:
     strategy:
       matrix:
         toolchain: [stable, beta, nightly, 1.80.0]
+        deps: [min, max]
 
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.toolchain != 'stable' }}
@@ -32,18 +33,21 @@ jobs:
     - uses: actions/checkout@v7
 
     - name: Install Rust toolchain
-      # Install exactly what we need: compiler, Cargo, clippy, rustfmt
       run: |
-          rustup toolchain install "${{ matrix.toolchain }}" --profile=minimal --component=clippy --component=rustfmt
-          rustup toolchain install nightly --profile=minimal
+          rustup toolchain install "${{ matrix.toolchain }}" --profile=minimal
           rustup override set "${{ matrix.toolchain }}"
 
     # Load cache before doing any Rust builds
     - uses: Swatinem/rust-cache@v2.9.3
 
-    # The repository does not have a versioned Cargo.lock file.
-    # As a substitute, we always test on minimal and maximal versions.
-    - run: cargo +nightly update -Zdirect-minimal-versions
+    - name: cargo +nightly update -Zdirect-minimal-versions
+      if: ${{ matrix.deps == 'min' }}
+      run: |
+        rustup toolchain install nightly --profile=minimal
+        cargo +nightly update -Zdirect-minimal-versions
+
+    - if: ${{ matrix.deps == 'max' }}
+      run: cargo update
 
     - name: Compile (no features)
       # compile is broken out so we have visibility into compile vs. run times
@@ -58,19 +62,6 @@ jobs:
 
     - name: Run tests (all features)
       run: cargo test --all-features
-
-    # Test with latest deps, but only if we can.
-    # TODO: Once Cargo has the MSRV-aware resolver, this `if` will be unnecessary.
-    - if: ${{ matrix.toolchain != '1.80.0' }}
-      run: cargo update
-
-    - name: Compile with updates
-      if: ${{ matrix.toolchain != '1.80.0' }}
-      run: cargo test --timings --no-run
-
-    - name: Test with updates
-      if: ${{ matrix.toolchain != '1.80.0' }}
-      run: cargo test --timings
 
     # Save timing reports so we can download and view them
     # (for understanding build performance in CI)
