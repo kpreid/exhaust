@@ -40,7 +40,7 @@ jobs:
     # Load cache before doing any Rust builds
     - uses: Swatinem/rust-cache@v2.9.3
 
-    - name: cargo +nightly update -Zdirect-minimal-versions
+    - name: Run cargo update -Zdirect-minimal-versions
       if: ${{ matrix.deps == 'min' }}
       run: |
         rustup toolchain install nightly --profile=minimal
@@ -48,6 +48,8 @@ jobs:
 
     - if: ${{ matrix.deps == 'max' }}
       run: cargo update
+
+    - run: cargo tree
 
     - name: Compile (no features)
       # compile is broken out so we have visibility into compile vs. run times
